@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test appareil — Kendoji</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Test Kendoji">
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f2f2f5;
+    color: #1a1a2e;
+    line-height: 1.5;
+  }
+  main { max-width: 480px; margin: 0 auto; padding: 16px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+  h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  p { margin: 8px 0; }
+  .intro { font-size: 0.95rem; }
+  section {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 16px;
+    margin: 16px 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+  ul { margin: 8px 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  #info-ua { font-size: 0.75rem; word-break: break-all; }
+  button { font: inherit; cursor: pointer; }
+  .big {
+    display: block;
+    width: 100%;
+    min-height: 56px;
+    margin: 12px 0;
+    padding: 12px 16px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #ffffff;
+    background: #1a1a2e;
+    border: none;
+    border-radius: 12px;
+  }
+  .big:active { background: #3a3a55; }
+  #btn-ptt {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  #btn-ptt.active { background: #b00020; }
+  .verdict { display: flex; gap: 12px; margin-top: 4px; }
+  .verdict button {
+    flex: 1;
+    min-height: 48px;
+    padding: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1a1a2e;
+    background: #ffffff;
+    border: 2px solid #1a1a2e;
+    border-radius: 10px;
+  }
+  .verdict button[aria-pressed="true"] { background: #1a1a2e; color: #ffffff; }
+  .result {
+    margin: 10px 0;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    background: #ececf1;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  textarea {
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    border: 1px solid #c8c8d0;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Test appareil Kendoji</h1>
+  <p class="intro">Cette page vérifie ce dont l’appli Kendoji a besoin dans ton navigateur. Rien n’est envoyé sur Internet : l’audio reste dans la page.</p>
+
+  <section>
+    <h2>Ton appareil</h2>
+    <ul>
+      <li>Contexte sécurisé (HTTPS) : <strong id="info-secure">…</strong></li>
+      <li>App installée (plein écran) : <strong id="info-standalone">…</strong></li>
+      <li>Navigateur :<br><span id="info-ua">…</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Test 1 — Micro</h2>
+    <p>Appuie sur le bouton et accepte quand ton navigateur demande l’accès au micro.</p>
+    <button id="btn-mic" class="big" type="button">Demander l’accès au micro</button>
+    <p class="result" id="result-1" aria-live="polite">Pas encore testé.</p>
+    <div class="verdict" data-test="1">
+      <button type="button" class="verdict-yes" aria-pressed="false">Ça marche</button>
+      <button type="button" class="verdict-no" aria-pressed="false">Ça ne marche pas</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Test 2 — Parler en maintenant</h2>
+    <p>Maintiens le bouton (ou la barre d’espace) pendant que tu parles, puis relâche.</p>
+    <button id="btn-ptt" class="big" type="button" aria-pressed="false">Maintiens pour parler</button>
+    <p class="result" id="result-2" aria-live="polite">Pas encore testé.</p>
+    <div class="verdict" data-test="2">
+      <button type="button" class="verdict-yes" aria-pressed="false">Ça marche</button>
+      <button type="button" class="verdict-no" aria-pressed="false">Ça ne marche pas</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Test 3 — Écouter</h2>
+    <p>Écoute le dernier enregistrement du test 2.</p>
+    <button id="btn-play" class="big" type="button">Écouter le dernier enregistrement</button>
+    <p class="result" id="result-3" aria-live="polite">Pas encore testé.</p>
+    <div class="verdict" data-test="3">
+      <button type="button" class="verdict-yes" aria-pressed="false">Ça marche</button>
+      <button type="button" class="verdict-no" aria-pressed="false">Ça ne marche pas</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Test 4 — Interruption</h2>
+    <p>Appuie sur « Jouer la tonalité de 10 s », puis, pendant qu’elle joue, appuie sur « Maintiens pour parler » : la tonalité doit s’arrêter aussitôt et l’enregistrement démarrer.</p>
+    <button id="btn-tone" class="big" type="button">Jouer la tonalité de 10 s</button>
+    <p class="result" id="result-4" aria-live="polite">Pas encore testé.</p>
+    <div class="verdict" data-test="4">
+      <button type="button" class="verdict-yes" aria-pressed="false">Ça marche</button>
+      <button type="button" class="verdict-no" aria-pressed="false">Ça ne marche pas</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Test 5 — Notifications</h2>
+    <p>Appuie sur le bouton et accepte les notifications.</p>
+    <button id="btn-notif" class="big" type="button">Demander les notifications</button>
+    <p class="result" id="result-5" aria-live="polite">Pas encore testé.</p>
+    <div class="verdict" data-test="5">
+      <button type="button" class="verdict-yes" aria-pressed="false">Ça marche</button>
+      <button type="button" class="verdict-no" aria-pressed="false">Ça ne marche pas</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Rapport</h2>
+    <p>Copie le rapport et envoie-le à la personne qui t’aide.</p>
+    <button id="btn-report" class="big" type="button">Copier le rapport</button>
+    <p class="result" id="result-report" aria-live="polite"></p>
+    <textarea id="report-area" rows="14" readonly hidden></textarea>
+  </section>
+</main>
+<audio id="player" preload="none"></audio>
+<script>
+'use strict';
+
+/* Device test page for the Kendoji app.
+   Plain JavaScript, no library, no network request: audio stays in the page.
+   UI text is French (informal "tu"); code and comments are English. */
+
+// ---------- Helpers and shared state ----------
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+const autoResults = {}; // test id -> latest automatic result text
+const verdicts = {};    // test id -> 'yes' | 'no' (human verdict)
+
+function showResult(test, text) {
+  autoResults[test] = text;
+  const el = $('result-' + test);
+  if (el) el.textContent = text;
+}
+
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+}
+
+function isIOS() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+// ---------- Header ----------
+
+$('info-secure').textContent = window.isSecureContext ? 'oui' : 'non';
+$('info-standalone').textContent = isStandalone() ? 'oui' : 'non';
+$('info-ua').textContent = navigator.userAgent;
+
+// ---------- Human verdict buttons (present on every test) ----------
+
+document.querySelectorAll('.verdict').forEach(function (div) {
+  const test = div.dataset.test;
+  div.querySelector('.verdict-yes').addEventListener('click', function () { setVerdict(test, 'yes'); });
+  div.querySelector('.verdict-no').addEventListener('click', function () { setVerdict(test, 'no'); });
+});
+
+function setVerdict(test, value) {
+  verdicts[test] = value;
+  const div = document.querySelector('.verdict[data-test="' + test + '"]');
+  div.querySelector('.verdict-yes').setAttribute('aria-pressed', String(value === 'yes'));
+  div.querySelector('.verdict-no').setAttribute('aria-pressed', String(value === 'no'));
+}
+
+// ---------- Shared audio player (tests 3 and 4 use this same element) ----------
+
+const player = $('player');
+let playGeneration = 0; // increases with each playback request or press
+let toneStopText = '';
+let toneRecordText = ''; // kept apart: the two events can arrive in any order
+let currentSource = 'none'; // 'none' | 'recording' | 'tone'
+const tone = { playing: false, url: null };
+
+player.addEventListener('ended', function () {
+  if (currentSource === 'tone') {
+    tone.playing = false;
+    showResult(4, 'Tonalité terminée sans interruption (10 s écoulées).');
+  } else if (currentSource === 'recording') {
+    showResult(3, 'Lecture terminée.');
+  }
+  currentSource = 'none';
+});
+
+player.addEventListener('error', function () {
+  const code = player.error ? player.error.code : '?';
+  if (currentSource === 'recording') {
+    currentSource = 'none';
+    showResult(3, 'Erreur de lecture (code ' + code + ').');
+  } else if (currentSource === 'tone') {
+    tone.playing = false;
+    currentSource = 'none';
+    showResult(4, 'Erreur de lecture de la tonalité (code ' + code + ').');
+  }
+});
+
+// ---------- Test 1: microphone permission ----------
+
+$('btn-mic').addEventListener('click', async function () {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showResult(1, 'API micro absente (getUserMedia introuvable). Contexte sécurisé : ' +
+      (window.isSecureContext ? 'oui' : 'non') + '.');
+    return;
+  }
+  showResult(1, 'Demande en cours…');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    // The browser remembers the permission; release the tracks at once.
+    stream.getTracks().forEach(function (track) { track.stop(); });
+    showResult(1, 'Micro autorisé : oui.');
+  } catch (err) {
+    showResult(1, 'Micro autorisé : non. Erreur : ' + err.name);
+  }
+});
+
+// ---------- Test 2: push-to-talk recording ----------
+
+const pttButton = $('btn-ptt');
+
+// State machine: 'idle' -> 'starting' -> 'recording' -> 'stopping' -> 'idle'.
+const ptt = {
+  state: 'idle',
+  owner: null,      // pointer id or 'space': only the input that pressed can release
+  failed: false,
+  interruptedTone: false,
+  pressTime: 0,
+  startEventTime: 0,
+  startDelay: 0,
+  stopTime: 0,
+  stopRequested: false,
+  recorder: null,
+  stream: null,
+  chunks: [],
+};
+
+let lastRecording = null; // { url, mimeType, duration, size }
+
+function pickMimeType() {
+  const candidates = ['audio/webm;codecs=opus', 'audio/mp4'];
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
+    return '';
+  }
+  for (const type of candidates) {
+    if (MediaRecorder.isTypeSupported(type)) return type;
+  }
+  return ''; // empty: let the browser choose its default type
+}
+
+function setPttActive(active) {
+  pttButton.classList.toggle('active', active);
+  pttButton.setAttribute('aria-pressed', String(active));
+}
+
+function onPttPress(owner) {
+  if (ptt.state !== 'idle') return; // ignores key repeat and double presses
+  const pressTime = performance.now();
+  ptt.owner = owner;
+  ptt.interruptedTone = tone.playing;
+  playGeneration++; // callbacks of any earlier play() are now ignored
+
+  // Test 4: if the tone is playing, stop it synchronously, before anything else.
+  if (tone.playing) {
+    tone.playing = false;
+    currentSource = 'none';
+    player.addEventListener('pause', function () {
+      const delay = performance.now() - pressTime;
+      toneStopText = 'Tonalité interrompue. Délai entre ton appui et l’arrêt signalé par le navigateur : ' +
+        Math.round(delay) + ' ms (le son peut durer un peu plus, surtout en Bluetooth).';
+      showResult(4, toneStopText + toneRecordText);
+    }, { once: true });
+    player.pause();
+  } else if (currentSource === 'recording') {
+    // Never record over our own playback.
+    currentSource = 'none';
+    player.pause();
+    showResult(3, 'Lecture interrompue par ton appui.');
+  }
+  if (!player.paused) player.pause();
+
+  startRecording(pressTime);
+}
+
+// Without an owner (window blur), the release always applies.
+function onPttRelease(owner) {
+  if (owner !== undefined && owner !== ptt.owner) return;
+  if (ptt.state === 'starting') {
+    // Released before the recorder started: stop as soon as it starts.
+    ptt.stopRequested = true;
+    return;
+  }
+  if (ptt.state === 'recording' && ptt.recorder && ptt.recorder.state === 'recording') {
+    ptt.state = 'stopping';
+    ptt.stopTime = performance.now();
+    ptt.recorder.stop();
+  }
+}
+
+async function startRecording(pressTime) {
+  if (typeof MediaRecorder === 'undefined') {
+    showResult(2, 'MediaRecorder est absent de ce navigateur.');
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showResult(2, 'API micro absente (getUserMedia introuvable).');
+    return;
+  }
+
+  ptt.state = 'starting';
+  ptt.pressTime = pressTime;
+  ptt.stopRequested = false;
+  ptt.chunks = [];
+  ptt.startEventTime = 0;
+  ptt.stopTime = 0;
+  ptt.failed = false;
+  setPttActive(true);
+  showResult(2, 'Demande d’accès au micro…');
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    ptt.stream = stream;
+    if (ptt.stopRequested) {
+      showResult(2, 'Tu as relâché avant que le micro soit prêt : rien n’a été enregistré. Maintiens plus longtemps et réessaie.');
+      noteRecording(' Pas d’enregistrement : relâché trop tôt.');
+      cleanupRecording();
+      return;
+    }
+
+    const mimeType = pickMimeType();
+    const recorder = mimeType
+      ? new MediaRecorder(stream, { mimeType: mimeType })
+      : new MediaRecorder(stream);
+    ptt.recorder = recorder;
+
+    recorder.addEventListener('dataavailable', function (event) {
+      if (event.data && event.data.size > 0) ptt.chunks.push(event.data);
+    });
+
+    recorder.addEventListener('start', function () {
+      ptt.startEventTime = performance.now();
+      ptt.startDelay = ptt.startEventTime - pressTime;
+      ptt.state = 'recording';
+      noteRecording(' Enregistrement démarré ' + Math.round(ptt.startDelay) + ' ms après l’appui.');
+      showResult(2, 'Enregistrement en cours… Type : ' + (recorder.mimeType || 'défaut') +
+        ' · Délai entre l’appui et le démarrage : ' + Math.round(ptt.startDelay) + ' ms');
+      if (ptt.stopRequested) onPttRelease(ptt.owner);
+    });
+
+    recorder.addEventListener('error', function (event) {
+      const err = event.error || event;
+      ptt.failed = true;
+      showResult(2, 'Erreur MediaRecorder : ' + (err && err.name ? err.name : 'inconnue'));
+      noteRecording(' Échec de l’enregistrement.');
+      cleanupRecording();
+    });
+
+    recorder.addEventListener('stop', function () {
+      if (ptt.failed || ptt.recorder !== recorder) return; // keep the error message and the last good clip
+      const stopTime = ptt.stopTime || performance.now();
+      const duration = ptt.startEventTime ? (stopTime - ptt.startEventTime) / 1000 : 0;
+      const type = recorder.mimeType || (ptt.chunks[0] && ptt.chunks[0].type) || 'inconnu';
+      const blob = new Blob(ptt.chunks, { type: type });
+      const startDelay = ptt.startDelay;
+      cleanupRecording();
+      if (blob.size === 0) {
+        showResult(2, 'Enregistrement vide : tu as relâché avant le démarrage. Maintiens plus longtemps et réessaie.');
+        return;
+      }
+      if (lastRecording) URL.revokeObjectURL(lastRecording.url);
+      lastRecording = {
+        url: URL.createObjectURL(blob),
+        mimeType: type,
+        duration: duration,
+        size: blob.size,
+      };
+      showResult(2, 'Type : ' + type +
+        ' · Durée : ' + duration.toFixed(2) + ' s' +
+        ' · Taille : ' + blob.size + ' octets' +
+        ' · Délai entre l’appui et le démarrage : ' + Math.round(startDelay) + ' ms');
+    });
+
+    recorder.start();
+  } catch (err) {
+    showResult(2, 'Erreur : ' + err.name);
+    noteRecording(' L’enregistrement n’a pas démarré : ' + err.name + '.');
+    cleanupRecording();
+  }
+}
+
+// Adds the recording outcome to test 4 when this press interrupted the tone.
+function noteRecording(text) {
+  if (!ptt.interruptedTone) return;
+  toneRecordText = text;
+  showResult(4, (toneStopText || 'Tonalité interrompue.') + toneRecordText);
+}
+
+function cleanupRecording() {
+  if (ptt.stream) {
+    // Release the microphone tracks after each recording.
+    ptt.stream.getTracks().forEach(function (track) { track.stop(); });
+    ptt.stream = null;
+  }
+  ptt.recorder = null;
+  ptt.state = 'idle';
+  setPttActive(false);
+}
+
+// Pointer events: hold the button to record, release to stop.
+pttButton.addEventListener('pointerdown', function (event) {
+  event.preventDefault();
+  if (ptt.state !== 'idle') return; // a second finger is ignored
+  try { pttButton.setPointerCapture(event.pointerId); } catch (err) { /* not critical */ }
+  onPttPress(event.pointerId);
+});
+pttButton.addEventListener('pointerup', function (event) {
+  event.preventDefault();
+  onPttRelease(event.pointerId);
+});
+// Treated exactly like a release: stop the recording.
+pttButton.addEventListener('pointercancel', function (event) { onPttRelease(event.pointerId); });
+pttButton.addEventListener('lostpointercapture', function (event) { onPttRelease(event.pointerId); });
+
+// Space key: hold to record, release to stop.
+function isSpaceEvent(event) {
+  return event.code === 'Space' || event.key === ' ';
+}
+
+function spaceGoesToAnotherControl(event) {
+  const tag = event.target && event.target.tagName;
+  if (tag === 'TEXTAREA' || tag === 'INPUT') return true; // let the user type spaces
+  if (tag === 'BUTTON' && event.target !== pttButton) return true; // keep normal button behaviour
+  return false;
+}
+
+window.addEventListener('keydown', function (event) {
+  if (!isSpaceEvent(event) || spaceGoesToAnotherControl(event)) return;
+  event.preventDefault(); // no page scroll, no click activation of a focused button
+  if (event.repeat) return; // ignore key repeat
+  onPttPress('space');
+});
+
+window.addEventListener('keyup', function (event) {
+  // A press started with the space key always ends with it, wherever the focus is now.
+  if (!isSpaceEvent(event) || ptt.owner !== 'space' || ptt.state === 'idle') return;
+  event.preventDefault();
+  onPttRelease('space');
+});
+
+// Safety net: losing window focus in the middle of a press counts as a release.
+window.addEventListener('blur', function () { onPttRelease(); });
+document.addEventListener('visibilitychange', function () { if (document.hidden) onPttRelease(); });
+
+// ---------- Test 3: playback of the last recording ----------
+
+$('btn-play').addEventListener('click', async function () {
+  if (!lastRecording) {
+    showResult(3, 'Aucun enregistrement pour le moment. Fais d’abord le test 2.');
+    return;
+  }
+  const generation = ++playGeneration;
+  tone.playing = false;
+  currentSource = 'recording';
+  player.src = lastRecording.url;
+  try {
+    await player.play();
+    if (generation !== playGeneration) return;
+    showResult(3, 'Lecture en cours (' + lastRecording.duration.toFixed(2) + ' s, ' + lastRecording.mimeType + ').');
+  } catch (err) {
+    if (generation !== playGeneration) return; // replaced by a newer request
+    currentSource = 'none';
+    showResult(3, 'Erreur de lecture : ' + err.name);
+  }
+});
+
+// ---------- Test 4: interruption of a generated 10 s tone ----------
+
+// Builds a 16-bit mono PCM WAV buffer holding a sine tone with short fades.
+function makeToneBuffer(seconds, freq, sampleRate) {
+  const n = Math.floor(seconds * sampleRate);
+  const buffer = new ArrayBuffer(44 + n * 2);
+  const view = new DataView(buffer);
+
+  function writeAscii(offset, text) {
+    for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+  }
+
+  writeAscii(0, 'RIFF');
+  view.setUint32(4, 36 + n * 2, true);
+  writeAscii(8, 'WAVE');
+  writeAscii(12, 'fmt ');
+  view.setUint32(16, 16, true);             // fmt chunk size
+  view.setUint16(20, 1, true);              // PCM format
+  view.setUint16(22, 1, true);              // mono
+  view.setUint32(24, sampleRate, true);     // sample rate
+  view.setUint32(28, sampleRate * 2, true); // byte rate
+  view.setUint16(32, 2, true);              // block align
+  view.setUint16(34, 16, true);             // bits per sample
+  writeAscii(36, 'data');
+  view.setUint32(40, n * 2, true);
+
+  const fade = Math.floor(sampleRate * 0.01); // 10 ms fade in/out, avoids clicks
+  for (let i = 0; i < n; i++) {
+    let sample = Math.sin((2 * Math.PI * freq * i) / sampleRate) * 0.3;
+    if (i < fade) sample *= i / fade;
+    if (i >= n - fade) sample *= (n - i) / fade;
+    view.setInt16(44 + i * 2, Math.round(sample * 32767), true);
+  }
+  return buffer;
+}
+
+function makeToneBlob() {
+  return new Blob([makeToneBuffer(10, 440, 22050)], { type: 'audio/wav' });
+}
+
+$('btn-tone').addEventListener('click', async function () {
+  if (tone.playing) {
+    showResult(4, 'La tonalité joue déjà. Appuie sur « Maintiens pour parler » pour l’interrompre.');
+    return;
+  }
+  if (!tone.url) tone.url = URL.createObjectURL(makeToneBlob());
+  const generation = ++playGeneration;
+  toneStopText = '';
+  toneRecordText = '';
+  currentSource = 'tone';
+  tone.playing = true;
+  player.src = tone.url;
+  try {
+    await player.play();
+    if (generation !== playGeneration) return;
+    showResult(4, 'Tonalité en cours (10 s). Appuie sur « Maintiens pour parler » pour l’interrompre.');
+  } catch (err) {
+    if (generation !== playGeneration) return; // replaced by a newer request
+    tone.playing = false;
+    currentSource = 'none';
+    showResult(4, 'Erreur de lecture : ' + err.name);
+  }
+});
+
+// ---------- Test 5: notifications through the service worker ----------
+
+$('btn-notif').addEventListener('click', async function () {
+  if (!('Notification' in window)) {
+    let msg = 'L’API Notification est absente de ce navigateur.';
+    if (isIOS() && !isStandalone()) {
+      msg += ' Sur iPhone, ajoute cette page à ton écran d’accueil (bouton Partager, puis « Sur l’écran d’accueil »), ouvre-la depuis l’icône, puis réessaie.';
+    }
+    showResult(5, msg);
+    return;
+  }
+  if (!('serviceWorker' in navigator)) {
+    showResult(5, 'Les service workers sont absents de ce navigateur : impossible d’afficher la notification.');
+    return;
+  }
+  showResult(5, 'Demande en cours…');
+  try {
+    let permission = Notification.permission;
+    if (permission === 'default') permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+      showResult(5, 'Permission notifications : ' + (permission === 'denied' ? 'refusée' : permission) + '.');
+      return;
+    }
+    const registration = await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    await registration.showNotification('Test Kendoji', {
+      body: 'Si tu vois cette notification, le test 5 fonctionne.',
+      icon: 'icon.svg',
+      tag: 'kendoji-device-test',
+    });
+    showResult(5, 'Notification affichée.');
+  } catch (err) {
+    showResult(5, 'Erreur : ' + err.name + (err.message ? ' — ' + err.message : ''));
+  }
+});
+
+// ---------- Report ----------
+
+const TEST_NAMES = {
+  '1': 'Test 1 — Micro',
+  '2': 'Test 2 — Parler en maintenant le bouton',
+  '3': 'Test 3 — Écouter l’enregistrement',
+  '4': 'Test 4 — Interruption de la tonalité',
+  '5': 'Test 5 — Notifications',
+};
+
+function buildReport() {
+  const lines = [];
+  lines.push('Rapport de test appareil — Kendoji');
+  lines.push('Date : ' + new Date().toISOString());
+  lines.push('Contexte sécurisé (HTTPS) : ' + (window.isSecureContext ? 'oui' : 'non'));
+  lines.push('App installée (plein écran) : ' + (isStandalone() ? 'oui' : 'non'));
+  lines.push('Navigateur : ' + navigator.userAgent);
+  lines.push('');
+  for (const key of ['1', '2', '3', '4', '5']) {
+    lines.push(TEST_NAMES[key]);
+    lines.push('  Résultat automatique : ' + (autoResults[key] || 'aucun'));
+    lines.push('  Ton avis : ' + (verdicts[key] === 'yes' ? 'Ça marche' : verdicts[key] === 'no' ? 'Ça ne marche pas' : 'non donné'));
+    lines.push('');
+  }
+  return lines.join('\n');
+}
+
+$('btn-report').addEventListener('click', async function () {
+  const report = buildReport();
+  const area = $('report-area');
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      throw new Error('clipboard unavailable');
+    }
+    await navigator.clipboard.writeText(report);
+    area.hidden = true;
+    $('result-report').textContent = 'Rapport copié. Tu peux le coller dans un message.';
+  } catch (err) {
+    area.value = report;
+    area.hidden = false;
+    area.focus();
+    area.select();
+    $('result-report').textContent = 'Copie automatique refusée : le rapport s’affiche ci-dessous. Sélectionne-le et copie-le toi-même.';
+  }
+});
+</script>
+</body>
+</html>
