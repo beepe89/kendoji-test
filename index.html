@@ -48,13 +48,13 @@
     border-radius: 12px;
   }
   .big:active { background: #3a3a55; }
-  #btn-ptt {
+  #btn-ptt, #btn-ptt2 {
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
   }
-  #btn-ptt.active { background: #b00020; }
+  #btn-ptt.active, #btn-ptt2.active { background: #b00020; }
   .verdict { display: flex; gap: 12px; margin-top: 4px; }
   .verdict button {
     flex: 1;
@@ -154,6 +154,22 @@
     <div class="verdict" data-test="5">
       <button type="button" class="verdict-yes" aria-pressed="false">Ça marche</button>
       <button type="button" class="verdict-no" aria-pressed="false">Ça ne marche pas</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Test 6 — Démarrage rapide</h2>
+    <p>1. Maintiens « Parler » 3 fois, une seconde à chaque fois. Parle seulement quand le bouton affiche « Parle ! ».<br>
+       2. Touche « Garder le micro ouvert », puis recommence 3 fois.<br>
+       3. Micro toujours ouvert, joue la tonalité : est-elle aussi forte qu’au test 4 ?</p>
+    <button id="btn-ptt2" class="big ptt" type="button">Parler</button>
+    <button id="btn-warm" class="big" type="button" aria-pressed="false">Garder le micro ouvert</button>
+    <button id="btn-tone2" class="big" type="button">Jouer la tonalité</button>
+    <p class="result" id="result-6" aria-live="polite">Pas encore testé.</p>
+    <p>La tonalité est aussi forte micro ouvert ?</p>
+    <div class="verdict" data-test="6">
+      <button type="button" class="verdict-yes" aria-pressed="false">Oui</button>
+      <button type="button" class="verdict-no" aria-pressed="false">Non</button>
     </div>
   </section>
 
@@ -302,7 +318,27 @@ function pickMimeType() {
   return ''; // empty: let the browser choose its default type
 }
 
+// Test 6: start delays with the microphone opened at each press, or kept open.
+const delays = { cold: [], warm: [] };
+let warmStream = null;
+
+function showDelays() {
+  const list = function (a) { return a.length ? a.map(Math.round).join(', ') + ' ms' : 'aucun essai'; };
+  showResult(6, 'Micro ouvert à chaque appui : ' + list(delays.cold) + '. Micro gardé ouvert : ' + list(delays.warm) + '.');
+}
+
+function warmIsLive() {
+  return !!warmStream && warmStream.getAudioTracks().some(function (t) { return t.readyState === 'live'; });
+}
+
+function setPttLabel(text) {
+  $('btn-ptt2').textContent = text || 'Parler';
+  pttButton.textContent = text || 'Maintiens pour parler';
+}
+
 function setPttActive(active) {
+  setPttLabel(active ? 'Attends…' : '');
+  $('btn-ptt2').classList.toggle('active', active);
   pttButton.classList.toggle('active', active);
   pttButton.setAttribute('aria-pressed', String(active));
 }
@@ -372,7 +408,8 @@ async function startRecording(pressTime) {
   showResult(2, 'Demande d’accès au micro…');
 
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    ptt.usesWarm = warmIsLive();
+    const stream = ptt.usesWarm ? warmStream : await navigator.mediaDevices.getUserMedia({ audio: true });
     ptt.stream = stream;
     if (ptt.stopRequested) {
       showResult(2, 'Tu as relâché avant que le micro soit prêt : rien n’a été enregistré. Maintiens plus longtemps et réessaie.');
@@ -395,6 +432,9 @@ async function startRecording(pressTime) {
       ptt.startEventTime = performance.now();
       ptt.startDelay = ptt.startEventTime - pressTime;
       ptt.state = 'recording';
+      setPttLabel('Parle !');
+      delays[ptt.usesWarm ? 'warm' : 'cold'].push(ptt.startDelay);
+      showDelays();
       noteRecording(' Enregistrement démarré ' + Math.round(ptt.startDelay) + ' ms après l’appui.');
       showResult(2, 'Enregistrement en cours… Type : ' + (recorder.mimeType || 'défaut') +
         ' · Délai entre l’appui et le démarrage : ' + Math.round(ptt.startDelay) + ' ms');
@@ -452,7 +492,7 @@ function noteRecording(text) {
 function cleanupRecording() {
   if (ptt.stream) {
     // Release the microphone tracks after each recording.
-    ptt.stream.getTracks().forEach(function (track) { track.stop(); });
+    if (ptt.stream !== warmStream) ptt.stream.getTracks().forEach(function (track) { track.stop(); });
     ptt.stream = null;
   }
   ptt.recorder = null;
@@ -461,19 +501,40 @@ function cleanupRecording() {
 }
 
 // Pointer events: hold the button to record, release to stop.
-pttButton.addEventListener('pointerdown', function (event) {
-  event.preventDefault();
-  if (ptt.state !== 'idle') return; // a second finger is ignored
-  try { pttButton.setPointerCapture(event.pointerId); } catch (err) { /* not critical */ }
-  onPttPress(event.pointerId);
+[pttButton, $('btn-ptt2')].forEach(function (button) {
+  button.addEventListener('pointerdown', function (event) {
+    event.preventDefault();
+    if (ptt.state !== 'idle') return; // a second finger is ignored
+    try { button.setPointerCapture(event.pointerId); } catch (err) { /* not critical */ }
+    onPttPress(event.pointerId);
+  });
+  // Cancel and lost capture are treated exactly like a release.
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (type) {
+    button.addEventListener(type, function (event) { onPttRelease(event.pointerId); });
+  });
 });
-pttButton.addEventListener('pointerup', function (event) {
-  event.preventDefault();
-  onPttRelease(event.pointerId);
+
+function closeWarm() {
+  if (warmStream) warmStream.getTracks().forEach(function (track) { track.stop(); });
+  warmStream = null;
+  $('btn-warm').setAttribute('aria-pressed', 'false');
+  $('btn-warm').textContent = 'Garder le micro ouvert';
+}
+
+$('btn-warm').addEventListener('click', async function () {
+  if (ptt.state !== 'idle') return;
+  if (warmStream) { closeWarm(); return; }
+  try {
+    warmStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    $('btn-warm').setAttribute('aria-pressed', 'true');
+    $('btn-warm').textContent = 'Micro ouvert — toucher pour fermer';
+  } catch (err) {
+    showResult(6, 'Micro non ouvert : ' + err.name);
+  }
 });
-// Treated exactly like a release: stop the recording.
-pttButton.addEventListener('pointercancel', function (event) { onPttRelease(event.pointerId); });
-pttButton.addEventListener('lostpointercapture', function (event) { onPttRelease(event.pointerId); });
+// Never keep the microphone open in the background.
+document.addEventListener('visibilitychange', function () { if (document.hidden) closeWarm(); });
+$('btn-tone2').addEventListener('click', function () { $('btn-tone').click(); });
 
 // Space key: hold to record, release to stop.
 function isSpaceEvent(event) {
@@ -635,6 +696,7 @@ const TEST_NAMES = {
   '3': 'Test 3 — Écouter l’enregistrement',
   '4': 'Test 4 — Interruption de la tonalité',
   '5': 'Test 5 — Notifications',
+  '6': 'Test 6 — Démarrage rapide (avis : tonalité aussi forte micro ouvert ?)',
 };
 
 function buildReport() {
@@ -645,10 +707,10 @@ function buildReport() {
   lines.push('App installée (plein écran) : ' + (isStandalone() ? 'oui' : 'non'));
   lines.push('Navigateur : ' + navigator.userAgent);
   lines.push('');
-  for (const key of ['1', '2', '3', '4', '5']) {
+  for (const key of ['1', '2', '3', '4', '5', '6']) {
     lines.push(TEST_NAMES[key]);
     lines.push('  Résultat automatique : ' + (autoResults[key] || 'aucun'));
-    lines.push('  Ton avis : ' + (verdicts[key] === 'yes' ? 'Ça marche' : verdicts[key] === 'no' ? 'Ça ne marche pas' : 'non donné'));
+    lines.push('  Ton avis : ' + (verdicts[key] === 'yes' ? (key === '6' ? 'Oui' : 'Ça marche') : verdicts[key] === 'no' ? (key === '6' ? 'Non' : 'Ça ne marche pas') : 'non donné'));
     lines.push('');
   }
   return lines.join('\n');
